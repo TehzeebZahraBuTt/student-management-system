@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add New Student</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>➕ Add New Student</h1>
+            <a href="/students" class="back-link">← Back to Students List</a>
+        </header>
+
+        <div class="form-container">
+            <form action="/students/create" method="POST" class="student-form">
+                <div class="form-group">
+                    <label for="Roll_number">Roll Number *</label>
+                    <input 
+                        type="text" 
+                        id="Roll_number" 
+                        name="Roll_number" 
+                        placeholder="e.g., bsf238283" 
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="Student_name">Student Name *</label>
+                    <input 
+                        type="text" 
+                        id="Student_name" 
+                        name="Student_name" 
+                        placeholder="Enter student name" 
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="Student_age">Age *</label>
+                    <input 
+                        type="number" 
+                        id="Student_age" 
+                        name="Student_age" 
+                        placeholder="Enter age" 
+                        min="1" 
+                        max="100" 
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="Semester">Semester *</label>
+                    <input 
+                        type="text" 
+                        id="Semester" 
+                        name="Semester" 
+                        placeholder="e.g., 2nd, 4th, 6th" 
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="Department">Department *</label>
+                    <input 
+                        type="text" 
+                        id="Department" 
+                        name="Department" 
+                        placeholder="e.g., CS, IT, EE" 
+                        required
+                    >
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">💾 Add Student</button>
+                    <a href="/students" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
