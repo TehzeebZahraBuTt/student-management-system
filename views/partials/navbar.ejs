@@ -1,0 +1,60 @@
+<nav class="navbar">
+    <div class="navbar-container">
+        <div class="navbar-brand">
+            <a href="/dashboard">🎓 SMS</a>
+        </div>
+
+        <ul class="navbar-menu">
+            <li><a href="/dashboard" class="<%= locals.activePage === 'dashboard' ? 'active' : '' %>">Dashboard</a></li>
+            <li><a href="/students" class="<%= locals.activePage === 'students' ? 'active' : '' %>">Students</a></li>
+            <li><a href="/courses" class="<%= locals.activePage === 'courses' ? 'active' : '' %>">Courses</a></li>
+            <li><a href="/attendance" class="<%= locals.activePage === 'attendance' ? 'active' : '' %>">Attendance</a></li>
+        </ul>
+
+        <% if (locals.isAuthenticated) { %>
+        <div class="navbar-user">
+            <div class="user-dropdown">
+                <button class="user-btn">
+                    <span class="user-avatar">👤</span>
+                    <span class="user-name"><%= locals.currentUser ? locals.currentUser.fullName : 'User' %></span>
+                    <span class="dropdown-arrow">▼</span>
+                </button>
+                <div class="dropdown-menu">
+                    <div class="dropdown-header">
+                        <p><strong><%= locals.currentUser ? locals.currentUser.fullName : 'User' %></strong></p>
+                        <p class="text-small"><%= locals.currentUser ? locals.currentUser.email : '' %></p>
+                        <span class="badge badge-<%= locals.userRole %>"><%= locals.userRole ? locals.userRole.toUpperCase() : 'USER' %></span>
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <a href="/auth/profile" class="dropdown-item">👤 Profile</a>
+                    <a href="/auth/logout" class="dropdown-item">🚪 Logout</a>
+                </div>
+            </div>
+        </div>
+        <% } else { %>
+        <div class="navbar-auth">
+            <a href="/auth/login" class="btn btn-sm btn-outline">Login</a>
+            <a href="/auth/signup" class="btn btn-sm btn-primary">Sign Up</a>
+        </div>
+        <% } %>
+    </div>
+</nav>
+
+<script>
+    // Toggle dropdown menu
+    document.addEventListener('DOMContentLoaded', function() {
+        const userBtn = document.querySelector('.user-btn');
+        const dropdownMenu = document.querySelector('.dropdown-menu');
+        
+        if (userBtn && dropdownMenu) {
+            userBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                dropdownMenu.classList.toggle('show');
+            });
+            
+            document.addEventListener('click', function() {
+                dropdownMenu.classList.remove('show');
+            });
+        }
+    });
+</script>

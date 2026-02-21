@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - Student Management System</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <% locals.activePage = 'courses'; %>
+    <%- include('../partials/navbar') %>
+    
+    <div class="container">
+        <div class="page-header">
+            <h1>📚 <%= course.courseName %></h1>
+            <p><%= course.courseCode %></p>
+        </div>
+
+        <% if (error && error.length > 0) { %><div class="alert alert-error"><%= error %></div><% } %>
+        <% if (success && success.length > 0) { %><div class="alert alert-success"><%= success %></div><% } %>
+
+        <div class="course-details-container">
+            <div class="details-card">
+                <h3>Course Information</h3>
+                <div class="info-grid">
+                    <div class="info-item"><strong>Code:</strong> <%= course.courseCode %></div>
+                    <div class="info-item"><strong>Name:</strong> <%= course.courseName %></div>
+                    <div class="info-item"><strong>Department:</strong> <%= course.department %></div>
+                    <div class="info-item"><strong>Semester:</strong> <%= course.semester %></div>
+                    <div class="info-item"><strong>Credit Hours:</strong> <%= course.creditHours %></div>
+                    <div class="info-item"><strong>Max Capacity:</strong> <%= course.maxCapacity %></div>
+                    <div class="info-item"><strong>Enrolled:</strong> <%= course.enrolledStudents.length %></div>
+                    <div class="info-item"><strong>Available:</strong> <%= course.maxCapacity - course.enrolledStudents.length %></div>
+                </div>
+                <% if (course.description) { %>
+                <p><strong>Description:</strong> <%= course.description %></p>
+                <% } %>
+            </div>
+
+            <% if (course.enrolledStudents.length > 0) { %>
+            <div class="details-card">
+                <h3>Enrolled Students (<%= course.enrolledStudents.length %>)</h3>
+                <table class="dashboard-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Roll Number</th>
+                            <th>Name</th>
+                            <th>Semester</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% course.enrolledStudents.forEach(function(student, index) { %>
+                        <tr>
+                            <td><%= index + 1 %></td>
+                            <td><%= student.Roll_number %></td>
+                            <td><%= student.Student_name %></td>
+                            <td><%= student.Semester %></td>
+                            <td>
+                                <a href="/students/view/<%= student._id %>" class="btn btn-sm btn-view">View</a>
+                                <% if (locals.userRole === 'admin' || locals.userRole === 'teacher') { %>
+                                <form action="/courses/<%= course._id %>/unenroll/<%= student._id %>?_method=DELETE" method="POST" style="display: inline;">
+                                    <button type="submit" class="btn btn-sm btn-delete" onclick="return confirm('Unenroll this student?')">Unenroll</button>
+                                </form>
+                                <% } %>
+                            </td>
+                        </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            </div>
+            <% } %>
+
+            <div class="form-actions">
+                <% if (locals.userRole === 'admin' || locals.userRole === 'teacher') { %>
+                <a href="/courses/enroll/<%= course._id %>" class="btn btn-primary">➕ Enroll Students</a>
+                <a href="/attendance/mark/<%= course._id %>" class="btn btn-success">✅ Mark Attendance</a>
+                <a href="/courses/edit/<%= course._id %>" class="btn btn-warning">✏️ Edit Course</a>
+                <% } %>
+                <a href="/courses" class="btn btn-secondary">Back to Courses</a>
+            </div>
+        </div>
+    </div>
+
+    <%- include('../partials/footer') %>
+</body>
+</html>

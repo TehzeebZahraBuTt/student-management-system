@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - Student Management System</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <% locals.activePage = 'attendance'; %>
+    <%- include('../partials/navbar') %>
+    
+    <div class="container">
+        <div class="page-header">
+            <h1>✅ <%= title %></h1>
+            <p>Mark attendance for <%= course.courseName %> (<%= course.courseCode %>)</p>
+        </div>
+
+        <% if (error && error.length > 0) { %>
+            <div class="alert alert-error"><%= error %></div>
+        <% } %>
+        <% if (success && success.length > 0) { %>
+            <div class="alert alert-success"><%= success %></div>
+        <% } %>
+
+        <div class="attendance-form-container">
+            <form action="/attendance/mark/<%= course._id %>" method="POST" id="attendanceForm">
+                <!-- Course Info Card -->
+                <div class="info-card">
+                    <h3>Course Information</h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <strong>Course:</strong>
+                            <span><%= course.courseName %></span>
+                        </div>
+                        <div class="info-item">
+                            <strong>Code:</strong>
+                            <span><%= course.courseCode %></span>
+                        </div>
+                        <div class="info-item">
+                            <strong>Department:</strong>
+                            <span><%= course.department %></span>
+                        </div>
+                        <div class="info-item">
+                            <strong>Semester:</strong>
+                            <span><%= course.semester %></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Date Selection -->
+                <div class="form-group">
+                    <label for="date">Select Date</label>
+                    <input type="date" id="date" name="date" class="form-control" value="<%= date %>" max="<%= new Date().toISOString().split('T')[0] %>" required>
+                </div>
+
+                <!-- Bulk Actions -->
+                <div class="bulk-actions">
+                    <button type="button" class="btn btn-success btn-sm" onclick="markAllAs('present')">✅ Mark All Present</button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="markAllAs('absent')">❌ Mark All Absent</button>
+                    <button type="button" class="btn btn-warning btn-sm" onclick="markAllAs('late')">⏰ Mark All Late</button>
+                </div>
+
+                <!-- Students Table -->
+                <div class="attendance-table-container">
+                    <h3>Students (<%= students.length %>)</h3>
+                    
+                    <% if (students.length > 0) { %>
+                    <table class="attendance-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Roll Number</th>
+                                <th>Student Name</th>
+                                <th>Department</th>
+                                <th>Semester</th>
+                                <th>Attendance Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% students.forEach(function(student, index) { %>
+                            <tr>
+                                <td><%= index + 1 %></td>
+                                <td><%= student.Roll_number %></td>
+                                <td><%= student.Student_name %></td>
+                                <td><%= student.Department %></td>
+                                <td><%= student.Semester %></td>
+                                <td>
+                                    <div class="attendance-radio-group">
+                                        <label class="attendance-radio">
+                                            <input type="radio" name="attendance[<%= student._id %>]" value="present" required>
+                                            <span class="status-badge status-present">✅ Present</span>
+                                        </label>
+                                        <label class="attendance-radio">
+                                            <input type="radio" name="attendance[<%= student._id %>]" value="absent" checked>
+                                            <span class="status-badge status-absent">❌ Absent</span>
+                                        </label>
+                                        <label class="attendance-radio">
+                                            <input type="radio" name="attendance[<%= student._id %>]" value="late">
+                                            <span class="status-badge status-late">⏰ Late</span>
+                                        </label>
+                                        <label class="attendance-radio">
+                                            <input type="radio" name="attendance[<%= student._id %>]" value="excused">
+                                            <span class="status-badge status-excused">📝 Excused</span>
+                                        </label>
+                                    </div>
+                                </td>
+                            </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                    <% } else { %>
+                    <div class="empty-state">
+                        <p>No students enrolled in this course</p>
+                        <a href="/courses/enroll/<%= course._id %>" class="btn btn-primary">Enroll Students</a>
+                    </div>
+                    <% } %>
+                </div>
+
+                <!-- Remarks -->
+                <div class="form-group">
+                    <label for="remarks">Remarks (Optional)</label>
+                    <textarea id="remarks" name="remarks" class="form-control" rows="3" placeholder="Add any remarks or notes about this attendance session"></textarea>
+                </div>
+
+                <!-- Submit Button -->
+                <% if (students.length > 0) { %>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-large">💾 Save Attendance</button>
+                    <a href="/attendance" class="btn btn-secondary">Cancel</a>
+                </div>
+                <% } %>
+            </form>
+        </div>
+    </div>
+
+    <%- include('../partials/footer') %>
+
+    <script>
+        function markAllAs(status) {
+            const radioButtons = document.querySelectorAll(`input[type="radio"][value="${status}"]`);
+            radioButtons.forEach(radio => {
+                radio.checked = true;
+            });
+        }
+
+        // Show summary before submit
+        document.getElementById('attendanceForm').addEventListener('submit', function(e) {
+            const present = document.querySelectorAll('input[value="present"]:checked').length;
+            const absent = document.querySelectorAll('input[value="absent"]:checked').length;
+            const late = document.querySelectorAll('input[value="late"]:checked').length;
+            const excused = document.querySelectorAll('input[value="excused"]:checked').length;
+            
+            const message = `Are you sure you want to save attendance?\n\n` +
+                          `Present: ${present}\n` +
+                          `Absent: ${absent}\n` +
+                          `Late: ${late}\n` +
+                          `Excused: ${excused}`;
+            
+            if (!confirm(message)) {
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+</html>

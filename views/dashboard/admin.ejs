@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - Student Management System</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <% locals.activePage = 'dashboard'; %>
+    <%- include('../partials/navbar') %>
+    
+    <div class="container">
+        <div class="page-header">
+            <h1>🎯 <%= title %></h1>
+            <p>Welcome back, <%= user.fullName %>!</p>
+        </div>
+
+        <% if (error && error.length > 0) { %>
+            <div class="alert alert-error"><%= error %></div>
+        <% } %>
+        <% if (success && success.length > 0) { %>
+            <div class="alert alert-success"><%= success %></div>
+        <% } %>
+
+        <!-- Statistics Cards -->
+        <div class="stats-grid">
+            <div class="stat-card stat-primary">
+                <div class="stat-icon">👨‍🎓</div>
+                <div class="stat-info">
+                    <h3><%= totalStudents %></h3>
+                    <p>Total Students</p>
+                </div>
+                <a href="/students" class="stat-link">View All →</a>
+            </div>
+
+            <div class="stat-card stat-success">
+                <div class="stat-icon">📚</div>
+                <div class="stat-info">
+                    <h3><%= totalCourses %></h3>
+                    <p>Total Courses</p>
+                </div>
+                <a href="/courses" class="stat-link">View All →</a>
+            </div>
+
+            <div class="stat-card stat-info">
+                <div class="stat-icon">👥</div>
+                <div class="stat-info">
+                    <h3><%= totalUsers %></h3>
+                    <p>Total Users</p>
+                </div>
+            </div>
+
+            <div class="stat-card stat-warning">
+                <div class="stat-icon">📊</div>
+                <div class="stat-info">
+                    <h3><%= usersByRole.length %></h3>
+                    <p>User Roles</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Users by Role -->
+        <div class="dashboard-section">
+            <h2>Users by Role</h2>
+            <div class="role-stats">
+                <% usersByRole.forEach(function(role) { %>
+                <div class="role-card">
+                    <div class="role-icon">
+                        <% if (role._id === 'admin') { %>👨‍💼
+                        <% } else if (role._id === 'teacher') { %>👨‍🏫
+                        <% } else { %>👨‍🎓<% } %>
+                    </div>
+                    <h3><%= role.count %></h3>
+                    <p><%= role._id.charAt(0).toUpperCase() + role._id.slice(1) %>s</p>
+                </div>
+                <% }); %>
+            </div>
+        </div>
+
+        <!-- Recent Students -->
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h2>Recent Students</h2>
+                <a href="/students" class="btn btn-primary btn-sm">View All</a>
+            </div>
+            
+            <% if (recentStudents.length > 0) { %>
+            <div class="table-responsive">
+                <table class="dashboard-table">
+                    <thead>
+                        <tr>
+                            <th>Roll Number</th>
+                            <th>Name</th>
+                            <th>Department</th>
+                            <th>Semester</th>
+                            <th>Registered</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% recentStudents.forEach(function(student) { %>
+                        <tr>
+                            <td><%= student.Roll_number %></td>
+                            <td><%= student.Student_name %></td>
+                            <td><%= student.Department %></td>
+                            <td><%= student.Semester %></td>
+                            <td><%= new Date(student.createdAt).toLocaleDateString() %></td>
+                            <td>
+                                <a href="/students/view/<%= student._id %>" class="btn btn-sm btn-view">View</a>
+                            </td>
+                        </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            </div>
+            <% } else { %>
+            <div class="empty-state">
+                <p>No students found</p>
+            </div>
+            <% } %>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="dashboard-section">
+            <h2>Quick Actions</h2>
+            <div class="quick-actions">
+                <a href="/students/new" class="action-card">
+                    <span class="action-icon">➕</span>
+                    <h3>Add Student</h3>
+                    <p>Register a new student</p>
+                </a>
+                <a href="/courses/new" class="action-card">
+                    <span class="action-icon">📖</span>
+                    <h3>Create Course</h3>
+                    <p>Add a new course</p>
+                </a>
+                <a href="/attendance" class="action-card">
+                    <span class="action-icon">✅</span>
+                    <h3>Manage Attendance</h3>
+                    <p>Mark attendance</p>
+                </a>
+                <a href="/students" class="action-card">
+                    <span class="action-icon">📋</span>
+                    <h3>View Reports</h3>
+                    <p>Generate reports</p>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <%- include('../partials/footer') %>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - Student Management System</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <% locals.activePage = 'attendance'; %>
+    <%- include('../partials/navbar') %>
+    
+    <div class="container">
+        <div class="page-header">
+            <h1>📊 <%= title %></h1>
+            <p>Detailed attendance report for <%= student.Student_name %></p>
+        </div>
+
+        <!-- Student Info -->
+        <div class="student-report-card">
+            <h3>Student Information</h3>
+            <div class="info-grid">
+                <div class="info-item"><strong>Name:</strong> <%= student.Student_name %></div>
+                <div class="info-item"><strong>Roll Number:</strong> <%= student.Roll_number %></div>
+                <div class="info-item"><strong>Department:</strong> <%= student.Department %></div>
+                <div class="info-item"><strong>Semester:</strong> <%= student.Semester %></div>
+            </div>
+        </div>
+
+        <!-- Course-wise Attendance -->
+        <% if (courseStats.length > 0) { %>
+        <% courseStats.forEach(function(stat) { %>
+        <div class="course-attendance-card">
+            <div class="course-header">
+                <h3><%= stat.course.courseName %></h3>
+                <span class="course-code"><%= stat.course.courseCode %></span>
+            </div>
+
+            <div class="attendance-summary">
+                <div class="summary-item">
+                    <div class="summary-value"><%= stat.totalClasses %></div>
+                    <div class="summary-label">Total Classes</div>
+                </div>
+                <div class="summary-item success">
+                    <div class="summary-value"><%= stat.presentClasses %></div>
+                    <div class="summary-label">Present</div>
+                </div>
+                <div class="summary-item danger">
+                    <div class="summary-value"><%= stat.absentClasses %></div>
+                    <div class="summary-label">Absent</div>
+                </div>
+                <div class="summary-item warning">
+                    <div class="summary-value"><%= stat.lateClasses %></div>
+                    <div class="summary-label">Late</div>
+                </div>
+                <div class="summary-item primary">
+                    <div class="summary-value"><%= stat.percentage %>%</div>
+                    <div class="summary-label">Attendance</div>
+                </div>
+            </div>
+
+            <div class="attendance-bar">
+                <div class="bar-fill" style="width: <%= stat.percentage %>%; background: <%= stat.percentage >= 75 ? '#28a745' : '#dc3545' %>;"></div>
+            </div>
+        </div>
+        <% }); %>
+        <% } else { %>
+        <div class="empty-state">
+            <p>No attendance records found for this student</p>
+        </div>
+        <% } %>
+
+        <div class="form-actions">
+            <button onclick="window.print()" class="btn btn-primary">🖨️ Print Report</button>
+            <a href="/attendance/view?studentId=<%= student._id %>" class="btn btn-secondary">View Detailed Records</a>
+            <a href="/students" class="btn btn-secondary">Back to Students</a>
+        </div>
+    </div>
+
+    <%- include('../partials/footer') %>
+</body>
+</html>

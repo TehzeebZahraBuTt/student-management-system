@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - Student Management System</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <% locals.activePage = 'dashboard'; %>
+    <%- include('../partials/navbar') %>
+    
+    <div class="container">
+        <div class="page-header">
+            <h1>👨‍🎓 <%= title %></h1>
+            <p>Welcome back, <%= user.fullName %>!</p>
+        </div>
+
+        <% if (error && error.length > 0) { %>
+            <div class="alert alert-error"><%= error %></div>
+        <% } %>
+        <% if (success && success.length > 0) { %>
+            <div class="alert alert-success"><%= success %></div>
+        <% } %>
+        <% if (message) { %>
+            <div class="alert alert-info"><%= message %></div>
+        <% } %>
+
+        <% if (student) { %>
+        <!-- Student Info Card -->
+        <div class="student-profile-card">
+            <div class="profile-header-section">
+                <img src="<%= student.profileImage %>" alt="Student Photo" class="student-photo">
+                <div class="profile-info-section">
+                    <h2><%= student.Student_name %></h2>
+                    <p class="profile-subtitle">Roll Number: <strong><%= student.Roll_number %></strong></p>
+                    <div class="profile-badges">
+                        <span class="badge badge-primary"><%= student.Department %></span>
+                        <span class="badge badge-info"><%= student.Semester %></span>
+                        <% if (student.CGPA > 0) { %>
+                        <span class="badge badge-success">CGPA: <%= student.CGPA %></span>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="stats-grid">
+            <div class="stat-card stat-primary">
+                <div class="stat-icon">📚</div>
+                <div class="stat-info">
+                    <h3><%= courses.length %></h3>
+                    <p>Enrolled Courses</p>
+                </div>
+            </div>
+
+            <div class="stat-card stat-success">
+                <div class="stat-icon">💯</div>
+                <div class="stat-info">
+                    <h3><%= student.CGPA || '0.00' %></h3>
+                    <p>Current CGPA</p>
+                </div>
+            </div>
+
+            <div class="stat-card stat-info">
+                <div class="stat-icon">📖</div>
+                <div class="stat-info">
+                    <h3><%= student.totalCreditHours || 0 %></h3>
+                    <p>Credit Hours</p>
+                </div>
+            </div>
+
+            <div class="stat-card stat-warning">
+                <div class="stat-icon">📅</div>
+                <div class="stat-info">
+                    <h3><%= student.Semester %></h3>
+                    <p>Current Semester</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Enrolled Courses -->
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h2>My Enrolled Courses</h2>
+                <a href="/courses" class="btn btn-primary btn-sm">Browse Courses</a>
+            </div>
+            
+            <% if (courses.length > 0) { %>
+            <div class="courses-grid">
+                <% courses.forEach(function(course) { %>
+                <div class="course-card">
+                    <div class="course-header">
+                        <h3><%= course.courseName %></h3>
+                        <span class="course-code"><%= course.courseCode %></span>
+                    </div>
+                    <div class="course-info">
+                        <p><strong>Credit Hours:</strong> <%= course.creditHours %></p>
+                        <% if (course.instructorName) { %>
+                        <p><strong>Instructor:</strong> <%= course.instructorName %></p>
+                        <% } %>
+                    </div>
+                    <div class="course-actions">
+                        <a href="/courses/view/<%= course._id %>" class="btn btn-sm btn-view">View Details</a>
+                    </div>
+                </div>
+                <% }); %>
+            </div>
+            <% } else { %>
+            <div class="empty-state">
+                <p>You are not enrolled in any courses yet</p>
+                <a href="/courses" class="btn btn-primary">Browse Available Courses</a>
+            </div>
+            <% } %>
+        </div>
+
+        <!-- Attendance Statistics -->
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h2>My Attendance</h2>
+                <a href="/attendance/report/<%= student._id %>" class="btn btn-primary btn-sm">Full Report</a>
+            </div>
+            
+            <% if (attendanceStats.length > 0) { %>
+            <div class="attendance-grid">
+                <% attendanceStats.forEach(function(stat) { %>
+                <div class="attendance-card <%= stat.percentage < 75 ? 'attendance-low' : stat.percentage >= 90 ? 'attendance-high' : '' %>">
+                    <h3><%= stat.course.courseName %></h3>
+                    <div class="attendance-percentage">
+                        <div class="percentage-circle">
+                            <svg viewBox="0 0 36 36" class="circular-chart">
+                                <path class="circle-bg"
+                                    d="M18 2.0845
+                                    a 15.9155 15.9155 0 0 1 0 31.831
+                                    a 15.9155 15.9155 0 0 1 0 -31.831"
+                                />
+                                <path class="circle"
+                                    stroke-dasharray="<%= stat.percentage %>, 100"
+                                    d="M18 2.0845
+                                    a 15.9155 15.9155 0 0 1 0 31.831
+                                    a 15.9155 15.9155 0 0 1 0 -31.831"
+                                />
+                                <text x="18" y="20.35" class="percentage"><%= stat.percentage %>%</text>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="attendance-status">
+                        <% if (stat.percentage < 75) { %>
+                        <span class="status-badge status-danger">⚠️ Low Attendance</span>
+                        <% } else if (stat.percentage >= 90) { %>
+                        <span class="status-badge status-success">✅ Excellent</span>
+                        <% } else { %>
+                        <span class="status-badge status-warning">📊 Good</span>
+                        <% } %>
+                    </div>
+                </div>
+                <% }); %>
+            </div>
+            <% } else { %>
+            <div class="empty-state">
+                <p>No attendance records found</p>
+            </div>
+            <% } %>
+        </div>
+
+        <!-- Personal Information -->
+        <div class="dashboard-section">
+            <h2>Personal Information</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <strong>Email:</strong>
+                    <span><%= student.email || 'Not provided' %></span>
+                </div>
+                <div class="info-item">
+                    <strong>Phone:</strong>
+                    <span><%= student.phone || 'Not provided' %></span>
+                </div>
+                <div class="info-item">
+                    <strong>Age:</strong>
+                    <span><%= student.Student_age %> years</span>
+                </div>
+                <% if (student.gender) { %>
+                <div class="info-item">
+                    <strong>Gender:</strong>
+                    <span><%= student.gender %></span>
+                </div>
+                <% } %>
+                <% if (student.bloodGroup) { %>
+                <div class="info-item">
+                    <strong>Blood Group:</strong>
+                    <span><%= student.bloodGroup %></span>
+                </div>
+                <% } %>
+                <div class="info-item">
+                    <strong>Status:</strong>
+                    <span class="<%= student.isActive ? 'status-active' : 'status-inactive' %>">
+                        <%= student.isActive ? 'Active' : 'Inactive' %>
+                    </span>
+                </div>
+            </div>
+        </div>
+        <% } %>
+    </div>
+
+    <%- include('../partials/footer') %>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - Student Management System</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <% locals.activePage = 'attendance'; %>
+    <%- include('../partials/navbar') %>
+    
+    <div class="container">
+        <div class="page-header">
+            <h1>📋 <%= title %></h1>
+            <p>Manage and track student attendance</p>
+        </div>
+
+        <% if (error && error.length > 0) { %>
+            <div class="alert alert-error"><%= error %></div>
+        <% } %>
+        <% if (success && success.length > 0) { %>
+            <div class="alert alert-success"><%= success %></div>
+        <% } %>
+
+        <!-- Quick Actions -->
+        <div class="actions-bar">
+            <% if (locals.userRole === 'admin' || locals.userRole === 'teacher') { %>
+            <div class="action-buttons">
+                <h3>📝 Mark Attendance</h3>
+                <p>Select a course to mark attendance for students</p>
+            </div>
+            <% } %>
+            <a href="/attendance/view" class="btn btn-secondary">📊 View Records</a>
+        </div>
+
+        <!-- Courses List -->
+        <div class="dashboard-section">
+            <h2>Select Course</h2>
+            
+            <% if (courses.length > 0) { %>
+            <div class="courses-grid">
+                <% courses.forEach(function(course) { %>
+                <div class="course-card">
+                    <div class="course-header">
+                        <h3><%= course.courseName %></h3>
+                        <span class="course-code"><%= course.courseCode %></span>
+                    </div>
+                    <div class="course-info">
+                        <p><strong>Department:</strong> <%= course.department %></p>
+                        <p><strong>Semester:</strong> <%= course.semester %></p>
+                        <p><strong>Enrolled:</strong> <%= course.enrolledStudents.length %> students</p>
+                        <% if (course.instructor) { %>
+                        <p><strong>Instructor:</strong> <%= course.instructor.fullName %></p>
+                        <% } else if (course.instructorName) { %>
+                        <p><strong>Instructor:</strong> <%= course.instructorName %></p>
+                        <% } %>
+                    </div>
+                    <div class="course-actions">
+                        <% if (locals.userRole === 'admin' || locals.userRole === 'teacher') { %>
+                        <a href="/attendance/mark/<%= course._id %>" class="btn btn-primary">✅ Mark Attendance</a>
+                        <% } %>
+                        <a href="/attendance/view?courseId=<%= course._id %>" class="btn btn-secondary">📊 View Records</a>
+                    </div>
+                </div>
+                <% }); %>
+            </div>
+            <% } else { %>
+            <div class="empty-state">
+                <p>No courses available</p>
+                <% if (locals.userRole === 'admin' || locals.userRole === 'teacher') { %>
+                <a href="/courses/new" class="btn btn-primary">Create Course</a>
+                <% } %>
+            </div>
+            <% } %>
+        </div>
+    </div>
+
+    <%- include('../partials/footer') %>
+</body>
+</html>

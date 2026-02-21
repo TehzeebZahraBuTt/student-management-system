@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - Student Management System</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <% locals.activePage = 'dashboard'; %>
+    <%- include('../partials/navbar') %>
+    
+    <div class="container">
+        <div class="page-header">
+            <h1>👨‍🏫 <%= title %></h1>
+            <p>Welcome back, <%= user.fullName %>!</p>
+        </div>
+
+        <% if (error && error.length > 0) { %>
+            <div class="alert alert-error"><%= error %></div>
+        <% } %>
+        <% if (success && success.length > 0) { %>
+            <div class="alert alert-success"><%= success %></div>
+        <% } %>
+
+        <!-- Statistics Cards -->
+        <div class="stats-grid">
+            <div class="stat-card stat-primary">
+                <div class="stat-icon">📚</div>
+                <div class="stat-info">
+                    <h3><%= courses.length %></h3>
+                    <p>My Courses</p>
+                </div>
+                <a href="/courses" class="stat-link">View All →</a>
+            </div>
+
+            <div class="stat-card stat-success">
+                <div class="stat-icon">👨‍🎓</div>
+                <div class="stat-info">
+                    <h3><%= courses.reduce((total, course) => total + course.enrolledStudents.length, 0) %></h3>
+                    <p>Total Students</p>
+                </div>
+            </div>
+
+            <div class="stat-card stat-info">
+                <div class="stat-icon">✅</div>
+                <div class="stat-info">
+                    <h3><%= todayAttendance %></h3>
+                    <p>Today's Attendance</p>
+                </div>
+                <a href="/attendance" class="stat-link">Mark Attendance →</a>
+            </div>
+
+            <div class="stat-card stat-warning">
+                <div class="stat-icon">📊</div>
+                <div class="stat-info">
+                    <h3><%= new Date().toLocaleDateString() %></h3>
+                    <p>Today's Date</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Courses -->
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h2>My Courses</h2>
+                <a href="/courses" class="btn btn-primary btn-sm">View All Courses</a>
+            </div>
+            
+            <% if (courses.length > 0) { %>
+            <div class="courses-grid">
+                <% courses.forEach(function(course) { %>
+                <div class="course-card">
+                    <div class="course-header">
+                        <h3><%= course.courseName %></h3>
+                        <span class="course-code"><%= course.courseCode %></span>
+                    </div>
+                    <div class="course-info">
+                        <p><strong>Department:</strong> <%= course.department %></p>
+                        <p><strong>Semester:</strong> <%= course.semester %></p>
+                        <p><strong>Credit Hours:</strong> <%= course.creditHours %></p>
+                        <p><strong>Enrolled Students:</strong> <%= course.enrolledStudents.length %> / <%= course.maxCapacity %></p>
+                    </div>
+                    <div class="course-actions">
+                        <a href="/courses/view/<%= course._id %>" class="btn btn-sm btn-view">View Details</a>
+                        <a href="/attendance/mark/<%= course._id %>" class="btn btn-sm btn-primary">Mark Attendance</a>
+                    </div>
+                </div>
+                <% }); %>
+            </div>
+            <% } else { %>
+            <div class="empty-state">
+                <p>No courses assigned yet</p>
+                <a href="/courses" class="btn btn-primary">Browse Courses</a>
+            </div>
+            <% } %>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="dashboard-section">
+            <h2>Quick Actions</h2>
+            <div class="quick-actions">
+                <a href="/attendance" class="action-card">
+                    <span class="action-icon">✅</span>
+                    <h3>Mark Attendance</h3>
+                    <p>Take attendance for your courses</p>
+                </a>
+                <a href="/attendance/view" class="action-card">
+                    <span class="action-icon">📊</span>
+                    <h3>View Attendance</h3>
+                    <p>Check attendance records</p>
+                </a>
+                <a href="/students" class="action-card">
+                    <span class="action-icon">👨‍🎓</span>
+                    <h3>View Students</h3>
+                    <p>Browse all students</p>
+                </a>
+                <a href="/courses/new" class="action-card">
+                    <span class="action-icon">➕</span>
+                    <h3>Create Course</h3>
+                    <p>Add a new course</p>
+                </a>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="dashboard-section">
+            <h2>Recent Activity</h2>
+            <div class="activity-list">
+                <div class="activity-item">
+                    <span class="activity-icon">✅</span>
+                    <div class="activity-content">
+                        <p><strong>Attendance marked</strong> for <%= todayAttendance %> students today</p>
+                        <span class="activity-time"><%= new Date().toLocaleTimeString() %></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <%- include('../partials/footer') %>
+</body>
+</html>

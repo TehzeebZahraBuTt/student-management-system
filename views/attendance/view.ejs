@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - Student Management System</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <% locals.activePage = 'attendance'; %>
+    <%- include('../partials/navbar') %>
+    
+    <div class="container">
+        <div class="page-header">
+            <h1>📊 <%= title %></h1>
+            <p>View and filter attendance records</p>
+        </div>
+
+        <!-- Filter Form -->
+        <div class="filter-card">
+            <h3>🔍 Filter Records</h3>
+            <form action="/attendance/view" method="GET" class="filter-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="courseId">Course</label>
+                        <select id="courseId" name="courseId" class="form-control">
+                            <option value="">All Courses</option>
+                            <% courses.forEach(function(course) { %>
+                            <option value="<%= course._id %>" <%= filters.courseId === course._id.toString() ? 'selected' : '' %>>
+                                <%= course.courseName %> (<%= course.courseCode %>)
+                            </option>
+                            <% }); %>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studentId">Student</label>
+                        <select id="studentId" name="studentId" class="form-control">
+                            <option value="">All Students</option>
+                            <% students.forEach(function(student) { %>
+                            <option value="<%= student._id %>" <%= filters.studentId === student._id.toString() ? 'selected' : '' %>>
+                                <%= student.Student_name %> (<%= student.Roll_number %>)
+                            </option>
+                            <% }); %>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="startDate">Start Date</label>
+                        <input type="date" id="startDate" name="startDate" class="form-control" value="<%= filters.startDate || '' %>">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="endDate">End Date</label>
+                        <input type="date" id="endDate" name="endDate" class="form-control" value="<%= filters.endDate || '' %>">
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">🔍 Apply Filters</button>
+                    <a href="/attendance/view" class="btn btn-secondary">Clear</a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Attendance Records -->
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h2>Attendance Records (<%= attendanceRecords.length %>)</h2>
+            </div>
+            
+            <% if (attendanceRecords.length > 0) { %>
+            <div class="table-responsive">
+                <table class="dashboard-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Student</th>
+                            <th>Roll Number</th>
+                            <th>Course</th>
+                            <th>Status</th>
+                            <th>Marked By</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% attendanceRecords.forEach(function(record) { %>
+                        <tr>
+                            <td><%= new Date(record.date).toLocaleDateString() %></td>
+                            <td><%= record.student ? record.student.Student_name : 'N/A' %></td>
+                            <td><%= record.student ? record.student.Roll_number : 'N/A' %></td>
+                            <td>
+                                <% if (record.course) { %>
+                                <%= record.course.courseName %><br>
+                                <small><%= record.course.courseCode %></small>
+                                <% } else { %>N/A<% } %>
+                            </td>
+                            <td>
+                                <span class="status-badge status-<%= record.status %>">
+                                    <% if (record.status === 'present') { %>✅
+                                    <% } else if (record.status === 'absent') { %>❌
+                                    <% } else if (record.status === 'late') { %>⏰
+                                    <% } else { %>📝<% } %>
+                                    <%= record.status.charAt(0).toUpperCase() + record.status.slice(1) %>
+                                </span>
+                            </td>
+                            <td><%= record.markedBy ? record.markedBy.fullName : 'N/A' %></td>
+                            <td><%= record.remarks || '-' %></td>
+                        </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            </div>
+            <% } else { %>
+            <div class="empty-state">
+                <p>No attendance records found with the selected filters</p>
+            </div>
+            <% } %>
+        </div>
+    </div>
+
+    <%- include('../partials/footer') %>
+</body>
+</html>

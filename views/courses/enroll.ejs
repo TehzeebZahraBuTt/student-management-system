@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - Student Management System</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <% locals.activePage = 'courses'; %>
+    <%- include('../partials/navbar') %>
+    
+    <div class="container">
+        <div class="page-header">
+            <h1>➕ <%= title %></h1>
+        </div>
+
+        <% if (error && error.length > 0) { %><div class="alert alert-error"><%= error %></div><% } %>
+
+        <div class="form-container">
+            <form action="/courses/enroll/<%= course._id %>" method="POST">
+                <div class="info-card">
+                    <h3>Course: <%= course.courseName %> (<%= course.courseCode %>)</h3>
+                    <p><strong>Available Seats:</strong> <%= course.maxCapacity - course.enrolledStudents.length %> / <%= course.maxCapacity %></p>
+                </div>
+
+                <div class="form-group">
+                    <label>Select Students to Enroll</label>
+                    <div class="checkbox-list">
+                        <% availableStudents.forEach(function(student) { %>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="studentIds" value="<%= student._id %>">
+                            <span><%= student.Student_name %> (<%= student.Roll_number %>) - <%= student.Department %></span>
+                        </label>
+                        <% }); %>
+                    </div>
+                </div>
+
+                <% if (availableStudents.length > 0) { %>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">➕ Enroll Selected Students</button>
+                    <a href="/courses/view/<%= course._id %>" class="btn btn-secondary">Cancel</a>
+                </div>
+                <% } else { %>
+                <div class="empty-state">
+                    <p>No available students to enroll</p>
+                    <a href="/courses/view/<%= course._id %>" class="btn btn-secondary">Back</a>
+                </div>
+                <% } %>
+            </form>
+        </div>
+    </div>
+
+    <%- include('../partials/footer') %>
+</body>
+</html>
